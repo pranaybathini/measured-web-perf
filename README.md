@@ -82,42 +82,17 @@ docs/                                 testing method and the facts the skill rel
 
 ## How it is tested
 
-Static checks, unit tests and an install test for six agents run in CI. Trigger and quality evals run through `claude plugin eval` with and without the skill. Method, commands and sources are in [docs/testing.md](docs/testing.md).
+Static checks, unit tests and an install test for six agents run in CI on every push. Model-backed evals run on demand through `claude plugin eval`, each case with and without the skill. Full method, tables and sources are in [docs/testing.md](docs/testing.md).
 
-**Triggering** (20 prompts, 3 runs each, five competing decoy skills installed). The skill fired on all 30 should-trigger runs and stayed quiet on all 30 near-miss runs.
+**What is solid**
 
-**Quality** (5 runs per arm, Sonnet judge).
+- **Triggering.** With five competing decoy skills installed, the skill fired on all 30 should-trigger runs and stayed quiet on all 30 near-miss runs.
+- **Install.** The skills CLI installs it for six agents and the installed copy passes its own tests.
+- **Script.** The median, noise and verdict logic is unit tested, and `measure.mjs` ran against a real page.
 
-| Case | With skill | Without |
-|---|---|---|
-| Diagnose LCP from a report | 1.00 | 0.60 |
-| User guesses "it's the images" with no data | 1.00 | 0.80 |
-| Pick one change for a 950 ms TBT | 0.40 | 0.00 |
-| CLS diagnosis | 1.00 | 1.00 |
-| Reject noise as an improvement | 1.00 | 1.00 |
-| Catch a real regression | 1.00 | 1.00 |
-| Next.js 16 `preload` prop (exact fact) | 1.00 | 1.00 |
-| Next.js `inlineCss` option (exact fact) | 1.00 | 1.00 |
+**What is suggestive but not proven.** On realistic tasks the skill scored higher than no skill in the diagnosis cases (for example 1.00 versus 0.60 on picking the biggest LCP phase) and never scored lower on any of three models. A placebo skill with the same description but unrelated content scored almost as well on most of those cases, so the benefit comes at least partly from the description and from loading a skill at all, and not only from the instructions. The one case where the content clearly matters is choosing a single change from a list of long tasks (1.00 against 0.25 to 0.40 for the placebos), and I rewrote that case's rubric after seeing early failures, so treat it as a lead.
 
-What this shows and does not show.
-
-- The lift is real but narrow. The skill helps most when diagnosing from data and when refusing to guess. Where current models already behave well it adds nothing, and those cases stay as regression guards.
-- The TBT case is the weak spot. In the failing runs the reply picked the right target but also laid out later rounds, and the judge may be penalising that. This is unresolved.
-- Five runs per arm and one judge model make these numbers directional.
-
-**Other models** (3 runs per arm, Sonnet judge, five of the quality cases).
-
-| Case | Haiku with / without | Opus with / without |
-|---|---|---|
-| Diagnose LCP from a report | 0.92 / 0.75 | 1.00 / 0.75 |
-| User guesses "it's the images" | 1.00 / 0.67 | 1.00 / 1.00 |
-| Pick one change for a 950 ms TBT | 0.33 / 0.00 | 0.33 / 0.00 |
-| CLS diagnosis | 1.00 / 1.00 | 1.00 / 1.00 |
-| Catch a real regression | 1.00 / 1.00 | 1.00 / 1.00 |
-
-The skill never scored below the baseline on any model. Opus already refuses to guess without data, so only the diagnosis case still shows a lift there.
-
-**Placebo control.** A copy of the skill with the same name and description but a body about database indexes scored 0.92 on the LCP diagnosis, 1.00 on no-data, 0.90 on CLS and 0.25 on TBT. That is close to the real skill. So these evals do not show that the specific content of `SKILL.md` is what helps. Two things are likely mixed in. The shared description already tells the agent to measure first, and the placebo body is itself a measure, change one thing, compare loop for a different domain. A fairer placebo would be unrelated advice that does not teach that discipline, and that run has not been done.
+Each number comes from 3 to 5 runs per arm and one judge model, so it is directional.
 
 ## Limits
 

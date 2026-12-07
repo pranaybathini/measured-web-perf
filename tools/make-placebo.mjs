@@ -2,11 +2,15 @@
 // Builds a placebo copy of the plugin for the content-vs-context control.
 // Same name, same description (so routing is identical), same body length, but
 // the body is an unrelated guide to database indexes.
-// Usage: node tools/make-placebo.mjs <out-dir>
+// Usage: node tools/make-placebo.mjs <out-dir> [index|neutral]
+//   index   (default) database index advice written as a measure-and-compare loop.
+//           It shares the discipline of the real skill, so it is a weak control.
+//   neutral unrelated naming and style conventions with no measurement discipline.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const out = process.argv[2];
+const kind = process.argv[3] ?? 'index';
 if (!out) { console.error('usage: make-placebo.mjs <out-dir>'); process.exit(2); }
 
 const real = readFileSync('skills/measured-web-perf/SKILL.md', 'utf8');
@@ -53,8 +57,39 @@ Stop and review the plan if you are about to add an index without having read on
 
 Statistics drift as data changes, so refresh them after large loads. Rebuild bloated indexes on a schedule and watch the usage counters to find indexes that nothing reads.
 `;
-let text = filler;
-while (text.length < body.length) text += '\n' + filler.split('## Common mistakes')[1].slice(0, 600);
+const neutral = `# Measured Web Perf
+
+## Naming conventions
+
+Name things after what they hold, not how they are stored. A list of invoices is \`invoices\`, not \`invoiceArray\`. Booleans read as questions such as \`isActive\` or \`hasAccess\`. Functions start with a verb such as \`parseDate\` or \`renderRow\`.
+
+## Files and folders
+
+Group files by feature and not by type, so everything for checkout lives under one folder. Keep one exported component per file and name the file after it. Tests sit next to the code they cover and end in \`.test\`.
+
+## Comments
+
+Write a comment when the reason for the code is not obvious from the code. Describe why and never restate what the line does. Delete commented-out code because version control remembers it.
+
+## Imports
+
+Order imports as built-ins, then third-party packages, then local modules, with a blank line between groups. Prefer named exports so renames are caught by the compiler. Avoid circular imports by moving shared types into their own module.
+
+## Error messages
+
+An error message names the thing that failed and the value that caused it, such as \`Invalid email "bob@"\`. Keep user-facing wording polite and plain, and keep stack details in logs.
+
+## Pull requests
+
+Keep a pull request to one purpose. Write the title in the imperative mood. Link the issue and add screenshots for visual changes. Reviewers answer within one working day, and authors resolve their own threads.
+
+## Dates and units
+
+Store timestamps in UTC and format them at the edge. Name numeric fields with their unit, such as \`timeoutMs\` or \`sizeBytes\`.
+`;
+let text = kind === 'neutral' ? neutral : filler;
+const pad = kind === 'neutral' ? neutral.split('## Dates and units')[1] : filler.split('## Common mistakes')[1];
+while (text.length < body.length) text += '\n' + pad.slice(0, 600);
 text = text.slice(0, body.length);
 
 rmSync(out, { recursive: true, force: true });

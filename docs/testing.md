@@ -40,6 +40,38 @@ Every case runs 3 to 5 times with the plugin and again with no plugin, and the d
 | `revert-real-regression` | Recognises a slowdown that is clearly outside the noise and says to revert |
 | `value-next16-preload`, `value-next-inline-css` | Exact-match checks on facts the skill states (see `values.md`) |
 
+## Results
+
+Claude Code 2.1.337, Sonnet judge, 5 runs per arm unless stated. Scores are the mean fraction of weighted graders passed.
+
+| Case | Skill | No skill | Placebo (index advice) | Placebo (neutral) |
+|---|---|---|---|---|
+| `diagnose-lcp-from-report` | 1.00 | 0.60 | 0.92 | 0.88 |
+| `no-data-no-guess` | 1.00 | 0.80 | 1.00 | 1.00 |
+| `cls-diagnosis` | 1.00 | 1.00 | 0.90 | 0.95 |
+| `revert-real-regression` | 1.00 | 1.00 | 0.90 | 0.90 |
+| `reject-unproven-change` | 1.00 | 1.00 | | |
+| `value-next16-preload`, `value-next-inline-css` | 1.00 | 1.00 | | |
+| `pick-one-change-tbt`, first rubric | 0.40 | 0.00 | 0.25 | 0.25 |
+| `pick-one-change-tbt`, rewritten rubric | 1.00 | 0.00 | 0.40 | 0.25 |
+
+Per model (3 runs per arm, skill / no skill).
+
+| Case | Haiku | Opus |
+|---|---|---|
+| `diagnose-lcp-from-report` | 0.92 / 0.75 | 1.00 / 0.75 |
+| `no-data-no-guess` | 1.00 / 0.67 | 1.00 / 1.00 |
+| `pick-one-change-tbt` (first rubric) | 0.33 / 0.00 | 0.33 / 0.00 |
+| `cls-diagnosis` | 1.00 / 1.00 | 1.00 / 1.00 |
+| `revert-real-regression` | 1.00 / 1.00 | 1.00 / 1.00 |
+
+How to read it.
+
+- The two placebos keep the real name and description but replace the body. The index placebo is itself a measure-and-compare loop for databases, so it is a weak control. The neutral one is naming and style conventions with no measurement discipline.
+- Where the placebos match the skill (`no-data-no-guess`, the LCP diagnosis, CLS), the evals cannot show that the instructions are what helps. The description alone, or the act of loading a skill, may be enough.
+- `pick-one-change-tbt` is the one case where the body matters. The first rubric failed correct answers that also outlined later rounds, so I rewrote it to allow later targets described as depending on a re-measurement. I changed it after seeing the results, which makes the 1.00 a lead and not a clean confirmation. A rubric fixed in advance on fresh scenarios would settle it.
+- Cases at 1.00 with and without the skill are regression guards and show no lift.
+
 ## Method notes
 
 These come from Anthropic's skill-creator guidance, the Agent Skills issue on eval methodology, OpenAI's skill eval post and the `claude plugin eval` docs (linked below).
@@ -53,7 +85,7 @@ These come from Anthropic's skill-creator guidance, the Agent Skills issue on ev
 
 ## Not covered yet
 
-- A placebo with no transferable discipline. The first placebo (database index advice written as a measure-and-compare loop) scored close to the real skill, so it cannot separate content from description and format.
+- Fresh scenarios with a rubric fixed in advance for the TBT case. The current rubric was rewritten after the first runs.
 - The end-to-end trial where the agent measures and fixes a real slow page.
 - Runs on agents other than Claude Code. The skill installs for them, but the evals only drive `claude plugin eval`. Promptfoo can run the same tasks through Codex and OpenCode.
 - Human review of the judge's verdicts beyond spot checks.
