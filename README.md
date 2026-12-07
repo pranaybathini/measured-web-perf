@@ -105,6 +105,20 @@ What this shows and does not show.
 - The TBT case is the weak spot. In the failing runs the reply picked the right target but also laid out later rounds, and the judge may be penalising that. This is unresolved.
 - Five runs per arm and one judge model make these numbers directional.
 
+**Other models** (3 runs per arm, Sonnet judge, five of the quality cases).
+
+| Case | Haiku with / without | Opus with / without |
+|---|---|---|
+| Diagnose LCP from a report | 0.92 / 0.75 | 1.00 / 0.75 |
+| User guesses "it's the images" | 1.00 / 0.67 | 1.00 / 1.00 |
+| Pick one change for a 950 ms TBT | 0.33 / 0.00 | 0.33 / 0.00 |
+| CLS diagnosis | 1.00 / 1.00 | 1.00 / 1.00 |
+| Catch a real regression | 1.00 / 1.00 | 1.00 / 1.00 |
+
+The skill never scored below the baseline on any model. Opus already refuses to guess without data, so only the diagnosis case still shows a lift there.
+
+**Placebo control.** A copy of the skill with the same name and description but a body about database indexes scored 0.92 on the LCP diagnosis, 1.00 on no-data, 0.90 on CLS and 0.25 on TBT. That is close to the real skill. So these evals do not show that the specific content of `SKILL.md` is what helps. Two things are likely mixed in. The shared description already tells the agent to measure first, and the placebo body is itself a measure, change one thing, compare loop for a different domain. A fairer placebo would be unrelated advice that does not teach that discipline, and that run has not been done.
+
 ## Limits
 
 - Lighthouse in a local headless browser is a lab measurement. It does not replace field data from real users.

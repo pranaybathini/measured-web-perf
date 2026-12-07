@@ -53,6 +53,7 @@ These come from Anthropic's skill-creator guidance, the Agent Skills issue on ev
 
 ## Not covered yet
 
+- A placebo with no transferable discipline. The first placebo (database index advice written as a measure-and-compare loop) scored close to the real skill, so it cannot separate content from description and format.
 - The end-to-end trial where the agent measures and fixes a real slow page.
 - Runs on agents other than Claude Code. The skill installs for them, but the evals only drive `claude plugin eval`. Promptfoo can run the same tasks through Codex and OpenCode.
 - Human review of the judge's verdicts beyond spot checks.
