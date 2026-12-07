@@ -1,0 +1,11 @@
+{
+  "name": "measured-web-perf",
+  "version": "0.1.0",
+  "description": "Evidence-first web performance work for coding agents.",
+  "author": { "name": "Pranay Kumar Bathini", "url": "https://github.com/pranaybathini" },
+  "homepage": "https://github.com/pranaybathini/measured-web-perf",
+  "repository": "https://github.com/pranaybathini/measured-web-perf",
+  "license": "MIT",
+  "keywords": ["performance", "lighthouse", "core-web-vitals"],
+  "skills": "./skills"
+}

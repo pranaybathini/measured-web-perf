@@ -1,0 +1,23 @@
+{
+  "name": "measured-web-perf",
+  "version": "0.1.0",
+  "description": "Evidence-first web performance work for coding agents.",
+  "author": { "name": "Pranay Kumar Bathini", "url": "https://github.com/pranaybathini" },
+  "homepage": "https://github.com/pranaybathini/measured-web-perf",
+  "repository": "https://github.com/pranaybathini/measured-web-perf",
+  "license": "MIT",
+  "keywords": ["performance", "lighthouse", "core-web-vitals"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Measured Web Perf",
+    "shortDescription": "Fix slow pages by measuring first and keeping only changes that beat noise.",
+    "longDescription": "A measure, change one thing, re-measure loop for Lighthouse and Core Web Vitals work, with a script that medians repeated mobile runs and rejects changes inside the noise.",
+    "developerName": "Pranay Kumar Bathini",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": [
+      "Our mobile LCP is 4.8s. Help me find out why and fix it.",
+      "I made a change to speed up the homepage. Did it actually help?"
+    ]
+  }
+}

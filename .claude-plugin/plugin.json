@@ -1,0 +1,11 @@
+{
+  "name": "measured-web-perf",
+  "version": "0.1.0",
+  "description": "Evidence-first web performance work. Measure, change one thing, re-measure, and keep only changes that beat run-to-run noise.",
+  "author": { "name": "Pranay Kumar Bathini", "url": "https://github.com/pranaybathini" },
+  "homepage": "https://github.com/pranaybathini/measured-web-perf",
+  "repository": "https://github.com/pranaybathini/measured-web-perf",
+  "license": "MIT",
+  "keywords": ["performance", "lighthouse", "core-web-vitals", "lcp", "agent-skills"],
+  "skills": "./skills"
+}

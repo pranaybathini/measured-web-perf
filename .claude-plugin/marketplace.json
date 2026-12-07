@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "measured-web-perf",
+  "description": "Evidence-first web performance skill for coding agents.",
+  "owner": { "name": "Pranay Kumar Bathini", "url": "https://github.com/pranaybathini" },
+  "plugins": [
+    {
+      "name": "measured-web-perf",
+      "description": "Measure, change one thing, re-measure, keep only changes that beat noise.",
+      "version": "0.1.0",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}
