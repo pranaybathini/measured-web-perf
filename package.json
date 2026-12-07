@@ -1,0 +1,17 @@
+{
+  "name": "measured-web-perf",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Evidence-first web performance skill for coding agents.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.20" },
+  "scripts": {
+    "test": "node --test tools/ skills/measured-web-perf/scripts/",
+    "validate": "node tools/validate-skill.mjs skills/measured-web-perf",
+    "install:smoke": "node tools/install-smoke.mjs",
+    "evals:prepare": "node tools/prepare-evals.mjs",
+    "evals": "node tools/prepare-evals.mjs && claude plugin eval . --trust-plugin -j 4",
+    "evals:triggers": "node tools/prepare-evals.mjs && claude plugin eval . --trust-plugin --tag trigger --ablation none -j 4"
+  }
+}
