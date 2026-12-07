@@ -30,7 +30,7 @@ const skill = readFileSync(join(canonical, 'SKILL.md'), 'utf8');
 check(/^name: measured-web-perf$/m.test(skill), 'installed SKILL.md has the expected name');
 
 try {
-  run('node', ['--test', join(canonical, 'scripts')], { stdio: 'pipe' });
+  run('node', ['--test', join(canonical, 'scripts', 'stats.test.mjs')], { stdio: 'pipe' });
   check(true, 'script tests pass from the installed copy');
 } catch { check(false, 'script tests pass from the installed copy'); }
 

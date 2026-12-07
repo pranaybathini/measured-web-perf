@@ -7,7 +7,7 @@
   "type": "module",
   "engines": { "node": ">=22.20" },
   "scripts": {
-    "test": "node --test tools/ skills/measured-web-perf/scripts/",
+    "test": "node --test \"tools/*.test.mjs\" \"skills/measured-web-perf/scripts/*.test.mjs\"",
     "validate": "node tools/validate-skill.mjs skills/measured-web-perf",
     "install:smoke": "node tools/install-smoke.mjs",
     "evals:prepare": "node tools/prepare-evals.mjs",
