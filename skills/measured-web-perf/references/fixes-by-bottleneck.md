@@ -20,6 +20,7 @@ Find the longest tasks in the trace first.
 | Third-party tag running at load | Load it after the first interaction or after the page is idle |
 | Large client bundle | Convert the component to a server component or load it with a dynamic import |
 | Decorative animation or 3D scene starting at load | Start it only once a visitor is present (first input or visibility) |
+| A heavy library (three.js, charts, editors) bundled into a page that barely uses it | Find the static import that drags it in (a small hook or constant exported from a file that also imports the library is the usual cause), move that export to its own module, then load the library with a plain `import()` when it is needed. `next/dynamic` can still list the chunk among the page's scripts, so check the shipped script list |
 
 ## Cumulative layout shift
 

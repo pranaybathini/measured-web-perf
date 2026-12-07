@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Repeatable mobile Lighthouse measurement with a noise-aware comparison.
 //
-//   node measure.mjs run <url> [--runs 5] [--out .perf/before.json]
+//   node measure.mjs run <url> [--runs 5] [--cpu-slowdown 4] [--out .perf/before.json]
 //   node measure.mjs compare .perf/before.json .perf/after.json
 //
 // Needs Node 18+ and Chrome. Lighthouse is fetched with npx on first use.
@@ -18,13 +18,14 @@ function flag(name, fallback) {
   return i === -1 ? fallback : rest[i + 1];
 }
 
-function lighthouseOnce(url) {
+function lighthouseOnce(url, cpuSlowdown) {
   const out = execFileSync(
     'npx',
     [
       '--yes', 'lighthouse@12', url,
       '--output=json', '--quiet',
       '--only-categories=performance',
+      ...(cpuSlowdown ? [`--throttling.cpuSlowdownMultiplier=${cpuSlowdown}`] : []),
       '--chrome-flags=--headless=new --no-sandbox',
     ],
     { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] },
@@ -65,17 +66,20 @@ function run() {
   if (!url) return usage();
   const runs = Number(flag('runs', 5));
   const out = flag('out', null);
+  // Lighthouse's default is 4. PageSpeed Insights often runs on a slower worker, so a higher
+  // value (for example 20) reproduces what it reports when a fast laptop does not.
+  const cpuSlowdown = flag('cpu-slowdown', null);
   const results = [];
   for (let i = 1; i <= runs; i++) {
     process.stderr.write(`run ${i}/${runs}\n`);
-    results.push(lighthouseOnce(url));
+    results.push(lighthouseOnce(url, cpuSlowdown));
   }
-  const summary = { url, runs, results };
+  const summary = { url, runs, cpuSlowdown: cpuSlowdown ? Number(cpuSlowdown) : 4, results };
   if (out) {
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, JSON.stringify(summary, null, 2));
   }
-  console.log(`\n${url}  (${runs} mobile runs, medians)\n`);
+  console.log(`\n${url}  (${runs} mobile runs, CPU slowdown ${cpuSlowdown ?? 4}x, medians)\n`);
   console.log('score'.padEnd(7), median(results.map((r) => r.score)));
   for (const [k, m] of Object.entries(METRICS)) {
     const vals = results.map((r) => r[k]).filter((v) => typeof v === 'number');
@@ -119,7 +123,7 @@ function compare() {
 }
 
 function usage() {
-  console.error('usage: measure.mjs run <url> [--runs 5] [--out file.json]\n       measure.mjs compare before.json after.json');
+  console.error('usage: measure.mjs run <url> [--runs 5] [--cpu-slowdown 4] [--out file.json]\n       measure.mjs compare before.json after.json');
   process.exit(2);
 }
 
