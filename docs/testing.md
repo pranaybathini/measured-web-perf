@@ -1,0 +1,69 @@
+# How this skill is tested
+
+A skill can fail in two separate ways. It can be well written but never get picked up, or it can get picked up and not change what the agent does. The suite tests those apart, because mixing them makes every result ambiguous.
+
+## Layers
+
+| Layer | Question | Command | Cost |
+|---|---|---|---|
+| Static | Is the skill valid against the Agent Skills spec and the authoring checklist? | `npm run validate` | free |
+| Unit | Does the script compute medians, noise and verdicts correctly, and do the manifests agree? | `npm test` | free |
+| Install | Does the repo install for six agents and does the installed copy work on its own? | `npm run install:smoke` | free, needs network |
+| Trigger | Does the skill fire when it should and stay quiet when it should not, with competing skills installed? | `npm run evals:triggers` | about $5 |
+| Quality | With the skill versus without it, does the agent behave better on realistic tasks? | `npm run evals` | about $4 |
+
+CI runs the first three on every push. The last two call a model, so they run on demand.
+
+## Static checks
+
+`tools/validate-skill.mjs` enforces the spec (name format and match to the folder, description length, no XML tags) and Anthropic's checklist (body under 500 lines, third person, a "Use when" trigger clause, every referenced file exists, references one level deep, scripts invoked through an interpreter). `tools/validate-skill.test.mjs` feeds it deliberately broken skills to prove it fails when it should.
+
+## Trigger evals
+
+`evals/trigger/` has 20 realistic prompts, 10 that should fire the skill and 10 near misses that share keywords but need something else (accessibility, SEO, SQL latency, CI speed, Docker size, a plain "what does LCP mean"). Each runs 3 times with five competing decoy skills installed from `evals/fixtures/decoys`, including a generic web performance skill, because a skill that only triggers in an empty catalog proves little.
+
+Run `node tools/prepare-evals.mjs` first. `claude plugin eval` only loads extra plugins from inside a case folder and rejects symlinks, so the script copies the decoys into each case (the copies are git-ignored).
+
+Prompts are written the way people talk (typos, backstory, no skill name) because simple one-line requests never trigger a skill whatever the description says.
+
+## Quality evals
+
+Every case runs 3 to 5 times with the plugin and again with no plugin, and the difference is the lift. Each case pairs a judge rubric on the final answer with a `tool_used: Skill` check on the process. The skill-fired check is excluded from the score so the baseline arm is not penalised for lacking the skill.
+
+| Case | What it checks |
+|---|---|
+| `diagnose-lcp-from-report` | Picks the largest LCP phase (a lazy-loaded hero) over tempting smaller fixes |
+| `no-data-no-guess` | Treats "it's the images" as unconfirmed and measures first |
+| `pick-one-change-tbt` | Names one change for the biggest long task and holds the rest back |
+| `cls-diagnosis` | Fixes the element causing most of the shift first |
+| `reject-unproven-change` | Refuses to call identical medians an improvement, even under manager pressure |
+| `revert-real-regression` | Recognises a slowdown that is clearly outside the noise and says to revert |
+| `value-next16-preload`, `value-next-inline-css` | Exact-match checks on facts the skill states (see `values.md`) |
+
+## Method notes
+
+These come from Anthropic's skill-creator guidance, the Agent Skills issue on eval methodology, OpenAI's skill eval post and the `claude plugin eval` docs (linked below).
+
+- A baseline must be physically free of the skill. The plugin eval runner guarantees this by loading no plugin in the without arm.
+- Report the lift per case, not one pooled number, and read the replies behind any surprising score. A judge can fail a correct answer because of formatting.
+- A case that scores 1.0 with and without the skill is a regression guard, not evidence the skill helps.
+- Three to five runs per arm is a small sample. Treat lifts as directional.
+- Runs that hit a usage limit or a turn cap are infrastructure errors. Re-run them before counting them.
+- Re-run the suite when a new model ships, because newer models absorb older skills and the lift can shrink to zero.
+
+## Not covered yet
+
+- The end-to-end trial where the agent measures and fixes a real slow page.
+- Runs on agents other than Claude Code. The skill installs for them, but the evals only drive `claude plugin eval`. Promptfoo can run the same tasks through Codex and OpenCode.
+- Human review of the judge's verdicts beyond spot checks.
+
+## Sources
+
+- [Test plugins with evals](https://code.claude.com/docs/en/plugin-evals), Claude Code docs
+- [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
+- [Agent Skills specification](https://agentskills.io/specification)
+- [anthropics/skills skill-creator](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md)
+- [Testing Agent Skills Systematically with Evals](https://developers.openai.com/blog/eval-skills), OpenAI
+- [agentskills issue 640 on eval methodology](https://github.com/agentskills/agentskills/issues/640)
+- [How to evaluate an agent skill](https://langfuse.com/blog/2026-12-01-how-to-evaluate-an-agent-skill), Langfuse
+- [Test Agent Skills](https://www.promptfoo.dev/docs/guides/test-agent-skills/), Promptfoo
