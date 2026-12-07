@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests and manifest consistency
+        run: npm test
+      - name: Validate the skill against the Agent Skills spec
+        run: npm run validate
+      - name: Install through the skills CLI for six agents
+        run: npm run install:smoke
