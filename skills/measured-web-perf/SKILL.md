@@ -16,7 +16,7 @@ Work in this order and do not skip ahead.
 
 1. **Measure.** Run `node scripts/measure.mjs run <url> --runs 5 --out .perf/before.json` (path relative to this skill). Add `--cpu-slowdown 20` when the user's PageSpeed Insights report is much worse than a fast laptop shows, because their lab worker is slower than Lighthouse's default 4x. It prints medians for score, LCP, TBT, CLS, FCP and TTFB, the LCP element and the LCP phase breakdown. If the user already pasted a report, use their numbers and note how many runs they came from.
 2. **Name the bottleneck.** The script prints performance points lost by metric (weights are TBT 30, LCP 25, CLS 25, FCP 10, Speed Index 10). Pick the metric at the top of that list, then the single largest cost inside it.
-   - LCP: the biggest of TTFB, resource load delay, resource load duration and element render delay. Lighthouse reports a simulated LCP, so if the phases are tiny and the LCP is still large, treat the LCP as a model of a slow network and check it with real throttling (`--real-throttling`) before spending a round on it.
+   - LCP: the biggest of TTFB, resource load delay, resource load duration and element render delay. Lighthouse reports a simulated LCP, so if the phases are tiny and the LCP is still large, treat the LCP as a model of a slow network and check it with real throttling (`--real-throttling`) before spending a round on it. If real throttling gives a much lower LCP, say that the simulated figure is probably overstating it, and that PageSpeed's score will still use the simulated one.
    - TBT: the longest tasks and who owns them.
    - CLS: the element that shifted and why.
 3. **Predict.** Write one sentence: "Changing X should cut Y by about Z because W."
@@ -35,11 +35,9 @@ A plan has two parts.
 
 ## Reaching 90 or higher
 
-- **Spend effort where the points are.** The points-lost list says which metric to fix. Fixing a metric that already scores 1.0 gains nothing.
-- **One run proves nothing.** The same unchanged page scored 66 on one Lighthouse run and 96 on the next, because Total Blocking Time is bimodal (heavy tasks fall inside Lighthouse's quiet window or outside it). The script warns when runs disagree. Judge by the worst runs and by five or more runs.
-- **Lab and real can disagree.** If the LCP phases are tiny but the simulated LCP is large, re-run the script with `--real-throttling` before spending a round on it. If real throttling is fast, say that the remaining gap is the simulation.
-- **100 is not always reachable.** Third-party tags the owner will not remove, unoptimisable media and heavy frameworks cap some pages. Say what caps the page and what it would cost to remove, and stop at the point where the next change is under the noise floor.
-- **Do not hide content to move a number.** Deferring work until first input is fair for things nobody needs before interacting (an optional 3D scene whose poster image is already showing). It is not fair for content a visitor needs.
+- **Bimodal results.** The median is the typical run, but a metric can land in two separate modes. The same unchanged page scored 66 on one Lighthouse run and 96 on the next, with Total Blocking Time at 2540 ms on one and 187 ms on the other. The script warns when TBT splits into a good group and a bad group across runs. Do not call a fix real because the median moved. Find out why the runs disagree, using five or more runs and the worst ones, and call it fixed only when the bad mode is gone. The cause of the swings was not established.
+- **100 is not always reachable.** Third-party tags the owner will not remove, unoptimisable media and heavy frameworks cap some pages. Say what caps the page and what removing it would cost. Do not promise a perfect score, and stop at the point where the next change is under the noise floor.
+- **Do not hide content to move a number.** Deferring work until first input is fair for things nobody needs before interacting (an optional 3D scene whose poster image is already showing). It is not fair for content a visitor needs, and breaking or removing functionality to reach a score is not a fix.
 
 ## Agent readiness
 
@@ -51,7 +49,7 @@ If the user gives a theory without data ("it's the images") treat it as unconfir
 
 ## Reading a before and after claim
 
-Take the median of each set. The noise is half of the min-to-max range of the noisier set. A difference smaller than that is not a result, so do not write "improved" in a changelog or PR for it. Say "no measurable change" and keep or drop the change on other merits such as bundle size or simplicity.
+Take the median of each set. The median is the typical run, so if the runs in a set disagree widely (the script warns when TBT splits into a good group and a bad group), investigate that before writing "improved". The noise is half of the min-to-max range of the noisier set. A difference smaller than that is not a result, so do not write "improved" in a changelog or PR for it. Say "no measurable change" and keep or drop the change on other merits such as bundle size or simplicity.
 
 ## Reporting
 
