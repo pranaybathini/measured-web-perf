@@ -33,3 +33,39 @@ test('the metric floor stops tiny deltas counting when runs agree closely', () =
   const v = verdict('cls', [0.02, 0.02, 0.02], [0.025, 0.025, 0.025]);
   assert.equal(v.call, 'noise');
 });
+
+import { badRunShare, pointsLost } from './stats.mjs';
+
+test('points lost ranks the metric costing the most and sums to the missing score', () => {
+  const refs = [
+    { id: 'fcp', weight: 10, score: 0.9 },
+    { id: 'lcp', weight: 25, score: 0.5 },
+    { id: 'tbt', weight: 30, score: 0 },
+    { id: 'cls', weight: 25, score: 1 },
+    { id: 'si', weight: 10, score: 1 },
+    { id: 'ignored', weight: 0, score: 0 },
+    { id: 'unscored', weight: 5, score: null },
+  ];
+  const lost = pointsLost(refs);
+  assert.equal(lost[0].id, 'tbt');
+  assert.equal(lost.length, 5);
+  const weightTotal = 100;
+  const expected = (10 * 0.1 + 25 * 0.5 + 30 * 1) / weightTotal * 100;
+  assert.ok(Math.abs(lost.reduce((s, x) => s + x.lost, 0) - expected) < 1e-9);
+});
+
+test('points lost is empty when nothing is scored', () => {
+  assert.deepEqual(pointsLost([{ id: 'x', weight: 0, score: 1 }]), []);
+});
+
+test('badRunShare finds the bad mode of a bimodal metric', () => {
+  assert.equal(badRunShare([150, 160, 2500, 140, 2400], 600), 0.4);
+  assert.equal(badRunShare([], 600), 0);
+});
+
+import { supportsLighthouse } from './stats.mjs';
+
+test('Lighthouse needs Node 22.19 or later', () => {
+  for (const v of ['18.20.0', '20.19.0', '22.18.0']) assert.equal(supportsLighthouse(v), false, v);
+  for (const v of ['22.19.0', '24.0.0', '26.8.2']) assert.equal(supportsLighthouse(v), true, v);
+});

@@ -6,12 +6,13 @@
 //   index   (default) database index advice written as a measure-and-compare loop.
 //           It shares the discipline of the real skill, so it is a weak control.
 //   neutral unrelated naming and style conventions with no measurement discipline.
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const out = process.argv[2];
 const kind = process.argv[3] ?? 'index';
 if (!out) { console.error('usage: make-placebo.mjs <out-dir>'); process.exit(2); }
+if (existsSync(out) && readdirSync(out).length) { console.error(`${out} is not empty, give a new folder`); process.exit(2); }
 
 const real = readFileSync('skills/measured-web-perf/SKILL.md', 'utf8');
 const [, fm, body] = real.match(/^(---\n[\s\S]*?\n---\n)([\s\S]*)$/);
@@ -92,7 +93,6 @@ const pad = kind === 'neutral' ? neutral.split('## Dates and units')[1] : filler
 while (text.length < body.length) text += '\n' + pad.slice(0, 600);
 text = text.slice(0, body.length);
 
-rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'skills/measured-web-perf'), { recursive: true });
 cpSync('.claude-plugin', join(out, '.claude-plugin'), { recursive: true });
 cpSync('evals', join(out, 'evals'), { recursive: true, filter: (p) => !p.includes('evals/results') && !p.includes('evals/trigger') });
