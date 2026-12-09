@@ -174,6 +174,21 @@ function run() {
   } else {
     console.log('LCP phases: not reported by this Lighthouse version');
   }
+  const hint = entryAnimationHint(last.lcpElement, last.lcpPhases);
+  if (hint) console.log(`\n${hint}`);
+}
+
+// An element that an entry animation starts at opacity 0 cannot paint until JavaScript has run, and
+// once the animation has finished it is printed with an inline opacity or transform style. That
+// combined with a large element render delay is worth checking before any bundle work.
+export function entryAnimationHint(element, phases) {
+  if (!element || !phases) return null;
+  const entries = Object.entries(phases);
+  if (!entries.length) return null;
+  const [largest] = entries.reduce((a, b) => (b[1] > a[1] ? b : a));
+  if (!/render delay/i.test(largest)) return null;
+  if (!/style="[^"]*\b(opacity|transform)\s*:/i.test(element)) return null;
+  return 'Hint: element render delay is the largest LCP phase and the LCP element has an inline opacity or transform style. Check whether its component starts it hidden with an entry animation (for example a framer-motion initial with opacity 0), because then it cannot paint until JavaScript has run.';
 }
 
 function printCategories(results) {

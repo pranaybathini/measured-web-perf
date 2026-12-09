@@ -4,7 +4,7 @@
   "plugins": [
     {
       "name": "measured-web-perf",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Evidence-first web performance work for coding agents.",
       "source": { "source": "local", "path": "./" },
       "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
