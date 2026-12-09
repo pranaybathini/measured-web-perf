@@ -1,0 +1,12 @@
+# Site or product name
+
+> One or two sentences saying what the site is, who it is for and what an agent can do or find here. Write at least 50 characters so Lighthouse does not call the file suspiciously short.
+
+## Main pages
+
+- [Page name](https://example.com/page): what is on it, in a phrase
+- [Another page](https://example.com/other): what is on it, in a phrase
+
+## Reference
+
+- [Docs or source](https://example.com/docs): where the detail lives

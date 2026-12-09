@@ -1,6 +1,6 @@
 ---
 name: measured-web-perf
-description: Use when a page or site is slow on mobile, a Lighthouse or PageSpeed score dropped, Core Web Vitals (LCP, CLS, TBT, INP) need to improve, or someone asks to speed up a page, cut load time or shrink a bundle without saying what is actually slow. Also use before claiming a performance change helped.
+description: Use when a page or site is slow on mobile, a Lighthouse or PageSpeed score dropped, Core Web Vitals (LCP, CLS, TBT, INP) need to improve, the Agentic Browsing or AI agent readiness score is low, or someone asks to speed up a page, cut load time or shrink a bundle without saying what is actually slow. Also use before claiming a performance change helped.
 license: MIT
 ---
 
@@ -15,8 +15,8 @@ A performance change is a hypothesis. It counts only after a repeatable measurem
 Work in this order and do not skip ahead.
 
 1. **Measure.** Run `node scripts/measure.mjs run <url> --runs 5 --out .perf/before.json` (path relative to this skill). Add `--cpu-slowdown 20` when the user's PageSpeed Insights report is much worse than a fast laptop shows, because their lab worker is slower than Lighthouse's default 4x. It prints medians for score, LCP, TBT, CLS, FCP and TTFB, the LCP element and the LCP phase breakdown. If the user already pasted a report, use their numbers and note how many runs they came from.
-2. **Name the bottleneck.** Pick the single largest cost from the data.
-   - LCP: the biggest of TTFB, resource load delay, resource load duration and element render delay. Lighthouse reports a simulated LCP, so if the phases are tiny and the LCP is still large, treat the LCP as a model of a slow network and check it with real throttling (`--throttling-method=devtools`) before spending a round on it.
+2. **Name the bottleneck.** The script prints performance points lost by metric (weights are TBT 30, LCP 25, CLS 25, FCP 10, Speed Index 10). Pick the metric at the top of that list, then the single largest cost inside it.
+   - LCP: the biggest of TTFB, resource load delay, resource load duration and element render delay. Lighthouse reports a simulated LCP, so if the phases are tiny and the LCP is still large, treat the LCP as a model of a slow network and check it with real throttling (`--real-throttling`) before spending a round on it.
    - TBT: the longest tasks and who owns them.
    - CLS: the element that shifted and why.
 3. **Predict.** Write one sentence: "Changing X should cut Y by about Z because W."
@@ -25,6 +25,25 @@ Work in this order and do not skip ahead.
 6. **Decide from the verdict.** `improved` means keep it. `noise` or `regressed` means revert it, whatever the change seemed to promise. Then go back to step 2 with the new numbers.
 
 Stop when the user's target is met or the next bottleneck is under the noise floor.
+
+## When asked for a plan
+
+A plan has two parts.
+
+1. **This round**, in full: the bottleneck, the prediction, the one change and how to re-measure it.
+2. **Candidates after re-measuring**: each remaining cost as a name and its measured size, one line each. Their fixes are chosen from the new numbers, so the plan stops here.
+
+## Reaching 90 or higher
+
+- **Spend effort where the points are.** The points-lost list says which metric to fix. Fixing a metric that already scores 1.0 gains nothing.
+- **One run proves nothing.** The same unchanged page scored 66 on one Lighthouse run and 96 on the next, because Total Blocking Time is bimodal (heavy tasks fall inside Lighthouse's quiet window or outside it). The script warns when runs disagree. Judge by the worst runs and by five or more runs.
+- **Lab and real can disagree.** If the LCP phases are tiny but the simulated LCP is large, re-run the script with `--real-throttling` before spending a round on it. If real throttling is fast, say that the remaining gap is the simulation.
+- **100 is not always reachable.** Third-party tags the owner will not remove, unoptimisable media and heavy frameworks cap some pages. Say what caps the page and what it would cost to remove, and stop at the point where the next change is under the noise floor.
+- **Do not hide content to move a number.** Deferring work until first input is fair for things nobody needs before interacting (an optional 3D scene whose poster image is already showing). It is not fair for content a visitor needs.
+
+## Agent readiness
+
+The measure script also reports the Agentic Browsing category. Read `references/agent-readiness.md` when it is below 100 or the user asks about AI agents. The short version is to fix failing accessibility rules, serve a valid `/llms.txt`, and not publish an ARD manifest or WebMCP unless the site really has agent resources, because those cost points instead of earning them.
 
 ## When there are no numbers
 
@@ -52,6 +71,8 @@ Include run count and device profile once under the table.
 | "I'll batch five fixes to save time" | A batch cannot tell you which change helped or which one hurt. |
 | "It improved by 100 ms in one run" | One run is noise. Compare medians of at least five. |
 | "The change is obviously good, skip re-measuring" | Prefetching and inlining regularly make things slower. Re-measure. |
+| "Add an ard.json and WebMCP to be thorough about agents" | Without real agent resources they cost points or do nothing. Fix the accessibility tree and add llms.txt instead. |
+| "The score is 96 now so it is fixed" | One run is not the distribution. Check that the bad mode is gone across five runs. |
 
 ## Red flags
 
