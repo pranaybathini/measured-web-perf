@@ -117,3 +117,7 @@ Read [AGENTS.md](AGENTS.md). In short, write or adjust an eval and watch it fail
 ## License
 
 MIT
+
+## Support
+
+If this project helped you, you can [support my work](https://pranaybathini.com/support).
