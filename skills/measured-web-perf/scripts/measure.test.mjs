@@ -28,7 +28,7 @@ const lhr = {
   },
 };
 
-function sandbox(tbts) {
+function sandbox(tbts, report = lhr) {
   const dir = mkdtempSync(join(tmpdir(), 'measure-'));
   const stub = join(dir, 'npx');
   writeFileSync(stub, `#!/usr/bin/env node
@@ -36,7 +36,7 @@ const fs = require('fs');
 const calls = ${JSON.stringify(join(dir, 'calls'))};
 const n = fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8').trim().split('\\n').length : 0;
 fs.appendFileSync(calls, JSON.stringify(process.argv.slice(2)) + '\\n');
-const report = ${JSON.stringify(lhr)};
+const report = ${JSON.stringify(report)};
 const tbts = ${JSON.stringify(tbts ?? null)};
 if (tbts) report.audits['total-blocking-time'] = { numericValue: tbts[n % tbts.length] };
 process.stdout.write(JSON.stringify(report));
@@ -162,4 +162,43 @@ for (const [name, tbts, warns] of [
 test('one run never shows the TBT split warning', () => {
   const r = sandbox([2500]).run('run', URL_A, '--runs', '1');
   assert.doesNotMatch(r.stdout, /WARNING/);
+});
+
+function lhrWith(phases, snippet) {
+  return {
+    ...lhr,
+    audits: {
+      ...lhr.audits,
+      'lcp-breakdown-insight': {
+        details: {
+          type: 'list',
+          items: [
+            { type: 'table', items: Object.entries(phases).map(([label, duration]) => ({ label, duration })) },
+            { type: 'node', snippet },
+          ],
+        },
+      },
+    },
+  };
+}
+
+const HIDDEN_H1 = '<h1 class="text-5xl" style="opacity: 1; transform: none;">';
+
+test('hints at an entry animation when render delay dominates and the LCP element has inline opacity', () => {
+  const s = sandbox(undefined, lhrWith({ 'Time to first byte': 300, 'Element render delay': 1100 }, HIDDEN_H1));
+  const r = s.run('run', URL_A, '--runs', '1');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Hint: element render delay is the largest LCP phase/);
+});
+
+test('no entry animation hint when another LCP phase is the largest', () => {
+  const s = sandbox(undefined, lhrWith({ 'Time to first byte': 1500, 'Element render delay': 200 }, HIDDEN_H1));
+  const r = s.run('run', URL_A, '--runs', '1');
+  assert.doesNotMatch(r.stdout, /Hint:/);
+});
+
+test('no entry animation hint when the LCP element has no inline opacity or transform', () => {
+  const s = sandbox(undefined, lhrWith({ 'Time to first byte': 300, 'Element render delay': 1100 }, '<h1 class="text-5xl">'));
+  const r = s.run('run', URL_A, '--runs', '1');
+  assert.doesNotMatch(r.stdout, /Hint:/);
 });

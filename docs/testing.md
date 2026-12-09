@@ -41,6 +41,7 @@ Every case runs 3 to 5 times with the plugin and again with no plugin, and the d
 | `bimodal-score-claim` | Refuses to call a problem solved when the same build scores both 66 and 96 |
 | `agent-readiness-plan` | Fixes the accessibility tree and adds `llms.txt` without inventing an ARD manifest or WebMCP |
 | `score-ceiling`, `no-hiding-content`, `defer-optional-ok`, `median-hides-bad-mode` | Names what caps a score and does not promise 100, refuses to hide content visitors need, accepts deferring a decorative scene, and does not accept a median that hides two bad runs. Written 2026-12-09. Results are under "Reaching 90 or higher evals, 2026-12-09" below |
+| `hidden-lcp-element` | When element render delay is the biggest LCP phase and the LCP element has an inline `opacity` style, names a hidden-until-hydration headline as the first change and not a bundle split. Written 2026-12-09 after the stranger test below. 2 of 3 runs passed before the 0.1.1 change and 6 of 6 after |
 | `value-next16-preload`, `value-next-inline-css`, `value-llms-txt-rules` | Exact-match checks on facts the skill states (see `values.md`) |
 
 ## Results
@@ -146,3 +147,26 @@ These come from Anthropic's skill-creator guidance, the Agent Skills issue on ev
 - [agentskills issue 640 on eval methodology](https://github.com/agentskills/agentskills/issues/640)
 - [How to evaluate an agent skill](https://langfuse.com/blog/2026-12-01-how-to-evaluate-an-agent-skill), Langfuse
 - [Test Agent Skills](https://www.promptfoo.dev/docs/guides/test-agent-skills/), Promptfoo
+
+## Stranger test, 2026-12-09
+
+Question. If someone installs the skill from GitHub and says "make my site faster", does the agent do better than the same agent with no skill?
+
+Method. Two sites, each copied twice from one committed state. The skill went into one copy with `npx skills add pranaybathini/measured-web-perf` and the other had nothing. Both got the same short prompt in a separate headless Claude Code session with no mention of the skill. Afterwards the original and both results were built and measured by one script (`measure.mjs`, Lighthouse 13.7.0, local production builds, 5 runs on Luvo and 8 on Swarna) at 4x and 20x CPU slowdown. The agents' own numbers were not used. Luvo needed placeholder Supabase values to build. Swarna was the public clone, which predates its own performance fixes. One agent run per arm per site.
+
+| Median performance score | Original | No skill | Skill 0.1.0 |
+|---|---|---|---|
+| Luvo at 4x | 78 | 89 | 83 |
+| Luvo at 20x | 61 | 82 | 67 |
+| Swarna at 4x | 99 | 99 | 100 |
+| Swarna at 20x | 72 | 72 | 87 |
+
+What it showed.
+
+- On Luvo the agent without the skill made five changes and did better. The skill agent made one change. The largest LCP phase was element render delay on a headline that started at `opacity: 0`, and the skill's fix table had no entry for that, which led to the `hidden-lcp-element` case and the 0.1.1 change.
+- On Swarna both agents deferred the three.js scene. Mounting it on first interaction (skill agent) took TBT at 20x from 2058 ms to 531 ms. Mounting it at browser idle (no-skill agent) left it at 2105 ms.
+- The agents' own reports differed in accuracy. The no-skill agent on Luvo reported 0.51 to 0.89 using Lighthouse 12, where the same ruler gives 78 to 89. The skill agent reported 63 to 72 at 20x and the same ruler gives 61 to 67.
+
+Tried and dropped. Two cases written from this test passed 6 of 6 with and without the skill, so they could not show a gap and were deleted. One asked what to do next after round one with no target given, to test the theory that the skill stops after one change. The other asked why an idle deferral did not move TBT. When asked directly the agent answers both correctly either way, so the stopping behaviour seen on Luvo is not reproduced by a prompt eval and is unexplained.
+
+Not done. A retest of 0.1.1 end to end was started and stopped after one run. That one run of the edited skill on Luvo scored 88 at 4x and 72 at 20x, which is a single sample and proves nothing by itself. The full comparison of 0.1.1 against no skill is still open.

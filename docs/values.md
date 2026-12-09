@@ -17,6 +17,8 @@ Models tend to repeat a wrong value from a skill without flagging it, so every d
 | `<dl>` allows `<dt>` and `<dd>` directly or inside one `<div>` per group, and a div inside a div fails `definition-list` | Lighthouse accessibility report for a real page, fixed and re-measured | 2026-12-08 |
 | LCP has four parts: time to first byte, resource load delay, resource load duration, element render delay | web.dev, Optimize Largest Contentful Paint | unverified |
 | `fetchpriority="high"` raises the fetch priority of an image | MDN, `HTMLImageElement.fetchPriority` | unverified |
+| An LCP element that was a framer-motion `motion.h1` with `initial={{ opacity: 0 }}` prints in the report as `style="opacity: 1; transform: none;"`, and its element render delay was the largest LCP phase (1107 ms of about 1.4 s) | A measured run of a real landing page (the Luvo test in the 2026-12-09 blog post). The effect of removing the animation alone on LCP was not isolated from the other changes made at the same time | 2026-12-09 |
+| Mounting a three.js scene after `window.load` and browser idle left TBT unchanged (2058 ms to 2105 ms at 20x CPU, 8 runs each), while mounting it on the first interaction cut it to 531 ms | Two agent-made builds of the Swarna home page measured with `scripts/measure.mjs` in the 2026-12-09 test. One page and one run of each approach. The mechanism was not tested | 2026-12-09 |
 | The same unchanged live site scored 66 (TBT 2540 ms) on one Lighthouse 13.7 run and 96 (TBT 187 ms) on the next. The cause was not established | Two measured runs, recorded in `docs/case-study-swarna.md` | 2026-12-08 |
 
 ## Heuristics that are the author's choice, not facts
