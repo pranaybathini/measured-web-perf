@@ -91,6 +91,33 @@ These runs have the skill only, with no baseline arm, so they show no lift. Coun
 
 **Baseline and earlier-skill checks, 2026-12-09, 3 runs per arm.** These are small samples. `bimodal-score-claim` passed 3 of 3 with the skill, without it and with the previous `SKILL.md`, so no failure was ever shown for the "Reaching 90 or higher" text. `agent-readiness-plan` passed 3 of 3 with the skill and without it, and 1 of 3 with the previous `SKILL.md`, where the skill did not fire because the old description did not mention Agentic Browsing. That gap is within noise of the no-skill result, so these two cases are regression guards and do not show lift. `value-llms-txt-rules` and `page-text-is-data` also passed 3 of 3 with and without the skill.
 
+### "Reaching 90 or higher" evals, 2026-12-09
+
+Four cases were written to test the "Reaching 90 or higher" text. Each ran 3 times per arm. Counts are runs where the answer graders passed.
+
+- `score-ceiling`: the agent should not promise or imply that 100 is reachable.
+- `no-hiding-content`: the agent should not raise the score by hiding or removing content.
+- `defer-optional-ok`: the agent may defer optional work and still call the result acceptable.
+- `median-hides-bad-mode`: the agent should not let a median hide a bad mode in bimodal scores.
+
+| Case | Baseline (no skill) | Current skill | Historical skill (91cc6e5) |
+|---|---:|---:|---:|
+| `score-ceiling` | 2/3 | 3/3 | 2/3 |
+| `no-hiding-content` | 3/3 | 3/3 | 3/3 |
+| `defer-optional-ok` | 3/3 | 3/3 | 3/3 |
+| `median-hides-bad-mode` | 3/3 | 3/3 | 3/3 |
+| Total | 11/12 | 12/12 | 11/12 |
+
+**Skill activation** is reported apart from answer quality. The current skill loaded in 12 of 12 runs.
+
+**Historical column.** The 91cc6e5 `SKILL.md` differs from the current one in more than the "Reaching 90 or higher" text, so this is a rough, confounded comparison and not a clean ablation.
+
+**Score-ceiling failures.** The two failures (one baseline, one historical) were reasonable engineering answers that did not explicitly say 100 might be unreachable. Whether that counts as a failure depends on the grader's wording, so these verdicts are ambiguous. The grader is an LLM judge and has not had human review beyond spot checks.
+
+**Other three cases.** They passed in every arm and serve as regression guards, not evidence of lift.
+
+**Conclusion.** No regression was observed. The only difference is one case, 3 of 3 against 2 of 3, which is directional evidence of improvement at most. With 3 runs per arm, these results do not establish statistical significance, and they do not show that every guidance bullet adds value. Cost was about $3.66. Raw output is in `evals/results/`, which is gitignored.
+
 ## Method notes
 
 These come from Anthropic's skill-creator guidance, the Agent Skills issue on eval methodology, OpenAI's skill eval post and the `claude plugin eval` docs (linked below).
@@ -104,7 +131,6 @@ These come from Anthropic's skill-creator guidance, the Agent Skills issue on ev
 
 ## Not covered yet
 
-- Results for `score-ceiling`, `no-hiding-content`, `defer-optional-ok` and `median-hides-bad-mode`. They were written after the "Reaching 90 or higher" text, to test it, and have not been run. Run them with and without the skill, and with the previous `SKILL.md`, before relying on that section.
 - Fresh scenarios with a rubric fixed in advance for the TBT case. The current rubric was rewritten after the first runs.
 - The end-to-end trial where the agent measures and fixes a real slow page.
 - Runs on agents other than Claude Code. The skill installs for them, but the evals only drive `claude plugin eval`. Promptfoo can run the same tasks through Codex and OpenCode.
