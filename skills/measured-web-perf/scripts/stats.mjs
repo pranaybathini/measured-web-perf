@@ -51,11 +51,18 @@ export function pointsLost(refs) {
 }
 
 // How many runs landed in the bad mode. TBT in particular is bimodal: the same page can score
-// 150 ms on one run and 2500 ms on the next depending on when heavy tasks fall relative to
-// Lighthouse's quiet window, so a median alone hides it.
+// 150 ms on one run and 2500 ms on the next with no established cause, so a median
+// alone hides it.
 export function badRunShare(values, threshold) {
   if (!values.length) return 0;
   return values.filter((v) => v > threshold).length / values.length;
+}
+
+// True when some runs are over the threshold and some are not, and the worst run is at least
+// twice the best. A split like 580 ms against 620 ms is ordinary noise and is not reported.
+export function isBimodal(values, threshold) {
+  const share = badRunShare(values, threshold);
+  return share > 0 && share < 1 && Math.max(...values) >= 2 * Math.min(...values);
 }
 
 // Lighthouse 13 declares node >=22.19.

@@ -28,12 +28,18 @@ const lhr = {
   },
 };
 
-function sandbox() {
+function sandbox(tbts) {
   const dir = mkdtempSync(join(tmpdir(), 'measure-'));
   const stub = join(dir, 'npx');
   writeFileSync(stub, `#!/usr/bin/env node
-require('fs').appendFileSync(${JSON.stringify(join(dir, 'calls'))}, JSON.stringify(process.argv.slice(2)) + '\\n');
-process.stdout.write(${JSON.stringify(JSON.stringify(lhr))});
+const fs = require('fs');
+const calls = ${JSON.stringify(join(dir, 'calls'))};
+const n = fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8').trim().split('\\n').length : 0;
+fs.appendFileSync(calls, JSON.stringify(process.argv.slice(2)) + '\\n');
+const report = ${JSON.stringify(lhr)};
+const tbts = ${JSON.stringify(tbts ?? null)};
+if (tbts) report.audits['total-blocking-time'] = { numericValue: tbts[n % tbts.length] };
+process.stdout.write(JSON.stringify(report));
 `);
   chmodSync(stub, 0o755);
   const run = (...args) => spawnSync(process.execPath, [script, ...args], {
@@ -138,3 +144,22 @@ for (const [name, after, message] of [
     assert.doesNotMatch(r.stdout, /improved|regressed/);
   });
 }
+
+for (const [name, tbts, warns] of [
+  ['a clear split into good and bad runs', [150, 160, 2500, 140, 2400], true],
+  ['values that only straddle 600 ms', [580, 590, 620, 585, 610], false],
+  ['every run bad', [2500, 2400, 2600, 2500, 2450], false],
+  ['every run good', [100, 120, 90, 110, 105], false],
+]) {
+  test(`TBT split warning for ${name}: ${warns ? 'shown' : 'not shown'}`, () => {
+    const s = sandbox(tbts);
+    const r = s.run('run', URL_A, '--runs', String(tbts.length));
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(/WARNING: TBT splits/.test(r.stdout), warns, r.stdout);
+  });
+}
+
+test('one run never shows the TBT split warning', () => {
+  const r = sandbox([2500]).run('run', URL_A, '--runs', '1');
+  assert.doesNotMatch(r.stdout, /WARNING/);
+});

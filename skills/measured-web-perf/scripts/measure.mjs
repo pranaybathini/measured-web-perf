@@ -11,7 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { METRICS, badRunShare, comparisonProblems, median, noise, pointsLost, supportsLighthouse, verdict } from './stats.mjs';
+import { METRICS, badRunShare, comparisonProblems, isBimodal, median, noise, pointsLost, supportsLighthouse, verdict } from './stats.mjs';
 
 const LIGHTHOUSE = 'lighthouse@13.7.0';
 const VALUE_FLAGS = ['runs', 'cpu-slowdown', 'out'];
@@ -186,9 +186,9 @@ function printCategories(results) {
     console.log(' ', id.padEnd(18), String(median(vals)).padEnd(4), `(${Math.min(...vals)} to ${Math.max(...vals)})`);
   }
   console.log(`  Lighthouse ${results[0].lighthouseVersion}`);
-  const share = badRunShare(results.map((r) => r.tbt).filter((v) => typeof v === 'number'), 600);
-  if (share > 0 && share < 1) {
-    console.log(`  WARNING: TBT is bimodal. ${Math.round(share * 100)}% of runs were over 600 ms. Trust the worst runs, not the median.`);
+  const tbts = results.map((r) => r.tbt).filter((v) => typeof v === 'number');
+  if (isBimodal(tbts, 600)) {
+    console.log(`  WARNING: TBT splits into two groups. ${Math.round(badRunShare(tbts, 600) * 100)}% of runs were over 600 ms. The median hides the bad group, so investigate before claiming an improvement.`);
   }
 }
 

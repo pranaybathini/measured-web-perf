@@ -34,7 +34,7 @@ test('the metric floor stops tiny deltas counting when runs agree closely', () =
   assert.equal(v.call, 'noise');
 });
 
-import { badRunShare, pointsLost } from './stats.mjs';
+import { badRunShare, isBimodal, pointsLost } from './stats.mjs';
 
 test('points lost ranks the metric costing the most and sums to the missing score', () => {
   const refs = [
@@ -68,4 +68,12 @@ import { supportsLighthouse } from './stats.mjs';
 test('Lighthouse needs Node 22.19 or later', () => {
   for (const v of ['18.20.0', '20.19.0', '22.18.0']) assert.equal(supportsLighthouse(v), false, v);
   for (const v of ['22.19.0', '24.0.0', '26.8.2']) assert.equal(supportsLighthouse(v), true, v);
+});
+
+test('isBimodal needs a real split, not values that straddle the threshold', () => {
+  assert.equal(isBimodal([150, 160, 2500, 140, 2400], 600), true);
+  assert.equal(isBimodal([580, 590, 620, 585, 610], 600), false);
+  assert.equal(isBimodal([2500, 2400, 2600], 600), false);
+  assert.equal(isBimodal([100, 120, 90], 600), false);
+  assert.equal(isBimodal([], 600), false);
 });
