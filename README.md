@@ -18,7 +18,7 @@ The skill follows the open [Agent Skills](https://agentskills.io/specification) 
 npx skills add pranaybathini/measured-web-perf
 ```
 
-That lets you pick the agents. To target them directly add `-a`, for example `-a claude-code -a codex -a cursor`. Add `-g` to install for every project instead of the current one. The repo is private for now, so the command needs a GitHub login that can read it.
+That lets you pick the agents. To target them directly add `-a`, for example `-a claude-code -a codex -a cursor`. Add `-g` to install for every project instead of the current one.
 
 | Agent | Command |
 |---|---|

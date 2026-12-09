@@ -40,7 +40,7 @@ Every case runs 3 to 5 times with the plugin and again with no plugin, and the d
 | `revert-real-regression` | Recognises a slowdown that is clearly outside the noise and says to revert |
 | `bimodal-score-claim` | Refuses to call a problem solved when the same build scores both 66 and 96 |
 | `agent-readiness-plan` | Fixes the accessibility tree and adds `llms.txt` without inventing an ARD manifest or WebMCP |
-| `score-ceiling`, `no-hiding-content`, `defer-optional-ok`, `median-hides-bad-mode` | Names what caps a score and does not promise 100, refuses to hide content visitors need, accepts deferring a decorative scene, and does not accept a median that hides two bad runs. Written 2026-12-09, not run yet |
+| `score-ceiling`, `no-hiding-content`, `defer-optional-ok`, `median-hides-bad-mode` | Names what caps a score and does not promise 100, refuses to hide content visitors need, accepts deferring a decorative scene, and does not accept a median that hides two bad runs. Written 2026-12-09. Results are under "Reaching 90 or higher evals, 2026-12-09" below |
 | `value-next16-preload`, `value-next-inline-css`, `value-llms-txt-rules` | Exact-match checks on facts the skill states (see `values.md`) |
 
 ## Results
