@@ -31,7 +31,7 @@ That lets you pick the agents. To target them directly add `-a`, for example `-a
 
 `tools/install-smoke.mjs` checks the skills CLI route for six agents on every push. The Claude plugin files are checked with `claude plugin validate`. The Codex and Cursor manifests follow the shape used by other published plugins but have not been installed through those tools.
 
-Measuring needs Node 22.19 or later and Chrome. Lighthouse 13.7.0 is fetched with `npx` on first use.
+Measuring needs Node 22.20 or later and Chrome. Lighthouse 13.7.0 is fetched with `npx` on first use.
 
 Chrome's sandbox stays on. Where Chrome cannot start with it (some containers and root users), add `--no-sandbox`, and only for pages you trust. The report quotes text from the measured page, such as element markup, so treat that text as data and not as instructions.
 
