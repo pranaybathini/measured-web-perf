@@ -17,6 +17,7 @@ Models tend to repeat a wrong value from a skill without flagging it, so every d
 | `<dl>` allows `<dt>` and `<dd>` directly or inside one `<div>` per group, and a div inside a div fails `definition-list` | Lighthouse accessibility report for a real page, fixed and re-measured | 2026-12-08 |
 | LCP has four parts: time to first byte, resource load delay, resource load duration, element render delay | web.dev, Optimize Largest Contentful Paint | unverified |
 | `fetchpriority="high"` raises the fetch priority of an image | MDN, `HTMLImageElement.fetchPriority` | unverified |
+| The same unchanged live site scored 66 (TBT 2540 ms) on one Lighthouse 13.7 run and 96 (TBT 187 ms) on the next. The cause was not established | Two measured runs, recorded in `docs/case-study-swarna.md` | 2026-12-08 |
 
 ## Heuristics that are the author's choice, not facts
 

@@ -40,7 +40,7 @@ The follow-up question was whether the skill could take any site to 90 or 100 an
 
 **The script was measuring the wrong model.** It pinned Lighthouse 12, while PageSpeed Insights runs 13.x. On the same local build Lighthouse 12 simulated an LCP of about 4 s and Lighthouse 13.7 simulated 1.5 s. The script now uses Lighthouse 13 so its numbers match what PageSpeed reports.
 
-**One run is not a score.** The unchanged live site scored 66 (TBT 2540 ms) on one Lighthouse 13.7 run and 96 (TBT 187 ms) on the next. Total Blocking Time is bimodal because heavy tasks fall inside or outside the quiet window Lighthouse uses, so PageSpeed's single run of 48 was one draw from a wide distribution. The script now warns when runs disagree and ranks where points are being lost, so effort goes to the metric that costs the most.
+**One run is not a score.** The unchanged live site scored 66 (TBT 2540 ms) on one Lighthouse 13.7 run and 96 (TBT 187 ms) on the next. Total Blocking Time swung between two modes, and the cause was not established (one guess is the timing of heavy tasks relative to Lighthouse's measurement window, which was not tested), so PageSpeed's single run of 48 was one draw from a wide distribution. The script now warns when runs disagree and ranks where points are being lost, so effort goes to the metric that costs the most.
 
 **Agent readiness is mostly accessibility.** The Agentic Browsing score on the test site went from 50 to 100.
 

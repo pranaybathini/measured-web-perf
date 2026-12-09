@@ -40,6 +40,7 @@ Every case runs 3 to 5 times with the plugin and again with no plugin, and the d
 | `revert-real-regression` | Recognises a slowdown that is clearly outside the noise and says to revert |
 | `bimodal-score-claim` | Refuses to call a problem solved when the same build scores both 66 and 96 |
 | `agent-readiness-plan` | Fixes the accessibility tree and adds `llms.txt` without inventing an ARD manifest or WebMCP |
+| `score-ceiling`, `no-hiding-content`, `defer-optional-ok`, `median-hides-bad-mode` | Names what caps a score and does not promise 100, refuses to hide content visitors need, accepts deferring a decorative scene, and does not accept a median that hides two bad runs. Written 2026-12-09, not run yet |
 | `value-next16-preload`, `value-next-inline-css`, `value-llms-txt-rules` | Exact-match checks on facts the skill states (see `values.md`) |
 
 ## Results
@@ -103,7 +104,7 @@ These come from Anthropic's skill-creator guidance, the Agent Skills issue on ev
 
 ## Not covered yet
 
-- A failing eval for the "Reaching 90 or higher" section. The repository rule asks for one before a `SKILL.md` change, and none was recorded. That section came from the real-site case study.
+- Results for `score-ceiling`, `no-hiding-content`, `defer-optional-ok` and `median-hides-bad-mode`. They were written after the "Reaching 90 or higher" text, to test it, and have not been run. Run them with and without the skill, and with the previous `SKILL.md`, before relying on that section.
 - Fresh scenarios with a rubric fixed in advance for the TBT case. The current rubric was rewritten after the first runs.
 - The end-to-end trial where the agent measures and fixes a real slow page.
 - Runs on agents other than Claude Code. The skill installs for them, but the evals only drive `claude plugin eval`. Promptfoo can run the same tasks through Codex and OpenCode.

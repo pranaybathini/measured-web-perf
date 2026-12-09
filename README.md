@@ -37,7 +37,7 @@ Chrome's sandbox stays on. Where Chrome cannot start with it (some containers an
 
 ## What a good result looks like
 
-Reaching 90 or higher is mostly about spending effort where the points are. The script prints **points lost by metric** (the performance score weights are TBT 30, LCP 25, CLS 25, FCP 10 and Speed Index 10), the **other four category scores**, the **failing audits** and a **warning when runs disagree**, because the same unchanged page can score 66 on one run and 96 on the next. It does not promise 100 for every page. Third-party tags, heavy media and frameworks cap some pages, and the skill tells the agent to say what caps the page instead of chasing the last point.
+Reaching 90 or higher is mostly about spending effort where the points are. The script prints **points lost by metric** (the performance score weights are TBT 30, LCP 25, CLS 25, FCP 10 and Speed Index 10), the **other four category scores**, the **failing audits** and a **warning when Total Blocking Time splits into a good and a bad group across runs**, because the same unchanged page can score 66 on one run and 96 on the next. It does not promise 100 for every page. Third-party tags, heavy media and frameworks cap some pages, and the skill tells the agent to say what caps the page instead of chasing the last point.
 
 ## How it works
 
