@@ -33,3 +33,25 @@ LCP stayed near 4 s in Lighthouse's simulation even though transferred bytes fel
 - Production behaviour after a deploy. All numbers come from a local production build.
 - The effect on real visitors, since PageSpeed shows no field data for this site.
 - Whether visitors who only look at the hero and never scroll miss anything. They see the poster image of the same piece, but the 3D drag interaction needs a first scroll or touch.
+
+## Round two: what a score of 100 needs
+
+The follow-up question was whether the skill could take any site to 90 or 100 and whether it covered agent readiness. Three things came out of trying.
+
+**The script was measuring the wrong model.** It pinned Lighthouse 12, while PageSpeed Insights runs 13.x. On the same local build Lighthouse 12 simulated an LCP of about 4 s and Lighthouse 13.7 simulated 1.5 s. The script now uses Lighthouse 13 so its numbers match what PageSpeed reports.
+
+**One run is not a score.** The unchanged live site scored 66 (TBT 2540 ms) on one Lighthouse 13.7 run and 96 (TBT 187 ms) on the next. Total Blocking Time is bimodal because heavy tasks fall inside or outside the quiet window Lighthouse uses, so PageSpeed's single run of 48 was one draw from a wide distribution. The script now warns when runs disagree and ranks where points are being lost, so effort goes to the metric that costs the most.
+
+**Agent readiness is mostly accessibility.** The Agentic Browsing score on the test site went from 50 to 100.
+
+| Step | Agentic Browsing | Accessibility |
+|---|---|---|
+| Before | 50 | 90 |
+| Fix the nested `<dl>` that broke `agent-accessibility-tree`, add `/llms.txt`, add an ARD manifest (done together, so the individual effect was not measured) | 98 | 97 |
+| Remove the ARD manifest | 100 | 97 |
+
+The ARD manifest was a mistake worth keeping in the record. It lists agent resources (agent cards, MCP server cards, skills) and a storefront has none, so the entries used ordinary web page types and Lighthouse flagged them (score 0.9). Without a manifest the audit is not applicable and costs nothing. The skill now says not to publish one unless the site really has agent resources.
+
+Final state of the test site, local production build, Lighthouse 13.7 (performance 3 to 5 runs per setting): performance about 100 at the default throttling and 95 (range 88 to 96) at a 20x CPU slowdown, accessibility 97, best practices 100, SEO 100, agentic browsing 100. Accessibility stays at 97 because 54 elements fail colour contrast, which is a design decision and is not part of the agent accessibility tree.
+
+Two other sites were measured without changes to check the script generalises. A personal portfolio scored 100 in all five categories. A heavy third-party news page scored 65 for performance and 48 for agentic browsing, and the script named LCP as the top cost (14 points), warned about a spread of more than 3 seconds, and listed the failing audits. Whether following the skill would take that page to 90 was not tested.

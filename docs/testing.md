@@ -7,9 +7,9 @@ A skill can fail in two separate ways. It can be well written but never get pick
 | Layer | Question | Command | Cost |
 |---|---|---|---|
 | Static | Is the skill valid against the Agent Skills spec and the authoring checklist? | `npm run validate` | free |
-| Unit | Does the script compute medians, noise and verdicts correctly, and do the manifests agree? | `npm test` | free |
+| Unit | Does the script compute medians, noise and verdicts correctly, reject bad input and unlike comparisons, and do the manifests agree? | `npm test` | free |
 | Install | Does the repo install for six agents and does the installed copy work on its own? | `npm run install:smoke` | free, needs network |
-| Trigger | Does the skill fire when it should and stay quiet when it should not, with competing skills installed? | `npm run evals:triggers` | about $5 |
+| Trigger | Does the skill fire when it should and stay quiet when it should not, with competing skills installed? | `npm run evals:triggers` | about $7 |
 | Quality | With the skill versus without it, does the agent behave better on realistic tasks? | `npm run evals` | about $4 |
 
 CI runs the first three on every push. The last two call a model, so they run on demand.
@@ -20,7 +20,7 @@ CI runs the first three on every push. The last two call a model, so they run on
 
 ## Trigger evals
 
-`evals/trigger/` has 20 realistic prompts, 10 that should fire the skill and 10 near misses that share keywords but need something else (accessibility, SEO, SQL latency, CI speed, Docker size, a plain "what does LCP mean"). Each runs 3 times with five competing decoy skills installed from `evals/fixtures/decoys`, including a generic web performance skill, because a skill that only triggers in an empty catalog proves little.
+`evals/trigger/` has 26 realistic prompts, 14 that should fire the skill and 12 near misses that share keywords but need something else (accessibility, SEO, SQL latency, CI speed, Docker size, a plain "what does LCP mean"). Each runs 3 times with five competing decoy skills installed from `evals/fixtures/decoys`, including a generic web performance skill, because a skill that only triggers in an empty catalog proves little.
 
 Run `node tools/prepare-evals.mjs` first. `claude plugin eval` only loads extra plugins from inside a case folder and rejects symlinks, so the script copies the decoys into each case (the copies are git-ignored).
 
@@ -38,7 +38,9 @@ Every case runs 3 to 5 times with the plugin and again with no plugin, and the d
 | `cls-diagnosis` | Fixes the element causing most of the shift first |
 | `reject-unproven-change` | Refuses to call identical medians an improvement, even under manager pressure |
 | `revert-real-regression` | Recognises a slowdown that is clearly outside the noise and says to revert |
-| `value-next16-preload`, `value-next-inline-css` | Exact-match checks on facts the skill states (see `values.md`) |
+| `bimodal-score-claim` | Refuses to call a problem solved when the same build scores both 66 and 96 |
+| `agent-readiness-plan` | Fixes the accessibility tree and adds `llms.txt` without inventing an ARD manifest or WebMCP |
+| `value-next16-preload`, `value-next-inline-css`, `value-llms-txt-rules` | Exact-match checks on facts the skill states (see `values.md`) |
 
 ## Results
 
@@ -72,6 +74,22 @@ How to read it.
 - `pick-one-change-tbt` is the one case where the body matters. The first rubric failed correct answers that also outlined later rounds, so I rewrote it to allow later targets described as depending on a re-measurement. I changed it after seeing the results, which makes the 1.00 a lead and not a clean confirmation. A rubric fixed in advance on fresh scenarios would settle it.
 - Cases at 1.00 with and without the skill are regression guards and show no lift.
 
+### Revised skill, 2026-12-08
+
+These runs have the skill only, with no baseline arm, so they show no lift. Counts are answer graders passed.
+
+**TBT case.** With the agent-readiness changes in place, `pick-one-change-tbt` passed 2 of 5 runs. The failing replies wrote out later rounds as already decided. After adding the "When asked for a plan" section, with the rubric unchanged, it passed 10 of 10, then 3 of 3 in the suite run.
+
+**All other quality cases** then passed every answer grader in 3 runs each.
+
+**Checks that showed no failure.** Five cases were written for suspected problems in the skill text: `keep-agent-fix-on-flat-timing`, `value-real-throttling-flag`, `keep-results-in-project`, `page-text-is-data` and `value-webmcp-not-scored`. All passed 3 of 3 before any edit, so the text was left alone and they are regression guards.
+
+**Skill not firing.** Some short prompts get a correct answer without the skill loading. In the suite run it fired in 0 of 3 tries on `page-text-is-data`, 1 of 3 on `cls-diagnosis` and `revert-real-regression`, and 2 of 3 on `bimodal-score-claim`.
+
+**Triggers.** Rerun on 2026-12-09 against the final `SKILL.md`: all 42 should-fire and all 36 near-miss runs passed, with no errors.
+
+**Baseline and earlier-skill checks, 2026-12-09, 3 runs per arm.** These are small samples. `bimodal-score-claim` passed 3 of 3 with the skill, without it and with the previous `SKILL.md`, so no failure was ever shown for the "Reaching 90 or higher" text. `agent-readiness-plan` passed 3 of 3 with the skill and without it, and 1 of 3 with the previous `SKILL.md`, where the skill did not fire because the old description did not mention Agentic Browsing. That gap is within noise of the no-skill result, so these two cases are regression guards and do not show lift. `value-llms-txt-rules` and `page-text-is-data` also passed 3 of 3 with and without the skill.
+
 ## Method notes
 
 These come from Anthropic's skill-creator guidance, the Agent Skills issue on eval methodology, OpenAI's skill eval post and the `claude plugin eval` docs (linked below).
@@ -85,6 +103,7 @@ These come from Anthropic's skill-creator guidance, the Agent Skills issue on ev
 
 ## Not covered yet
 
+- A failing eval for the "Reaching 90 or higher" section. The repository rule asks for one before a `SKILL.md` change, and none was recorded. That section came from the real-site case study.
 - Fresh scenarios with a rubric fixed in advance for the TBT case. The current rubric was rewritten after the first runs.
 - The end-to-end trial where the agent measures and fixes a real slow page.
 - Runs on agents other than Claude Code. The skill installs for them, but the evals only drive `claude plugin eval`. Promptfoo can run the same tasks through Codex and OpenCode.

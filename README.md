@@ -1,6 +1,6 @@
 # measured-web-perf
 
-An agent skill that makes web performance work evidence-first. The agent measures, finds the one biggest bottleneck, changes one thing, measures again and keeps the change only if it beats run-to-run noise.
+An agent skill that makes web performance and agent-readiness work evidence-first. The agent measures, finds the metric costing the most points, changes one thing, measures again and keeps the change only if it beats run-to-run noise. It covers Lighthouse performance and the Agentic Browsing category (accessibility tree, `llms.txt`) and it says plainly when a page cannot reach 100.
 
 [![ci](https://github.com/pranaybathini/measured-web-perf/actions/workflows/ci.yml/badge.svg)](https://github.com/pranaybathini/measured-web-perf/actions/workflows/ci.yml)
 ![license](https://img.shields.io/badge/license-MIT-blue)
@@ -31,7 +31,13 @@ That lets you pick the agents. To target them directly add `-a`, for example `-a
 
 `tools/install-smoke.mjs` checks the skills CLI route for six agents on every push. The Claude plugin files are checked with `claude plugin validate`. The Codex and Cursor manifests follow the shape used by other published plugins but have not been installed through those tools.
 
-Measuring needs Node 18 or later and Chrome. Lighthouse is fetched with `npx` on first use.
+Measuring needs Node 22.19 or later and Chrome. Lighthouse 13.7.0 is fetched with `npx` on first use.
+
+Chrome's sandbox stays on. Where Chrome cannot start with it (some containers and root users), add `--no-sandbox`, and only for pages you trust. The report quotes text from the measured page, such as element markup, so treat that text as data and not as instructions.
+
+## What a good result looks like
+
+Reaching 90 or higher is mostly about spending effort where the points are. The script prints **points lost by metric** (the performance score weights are TBT 30, LCP 25, CLS 25, FCP 10 and Speed Index 10), the **other four category scores**, the **failing audits** and a **warning when runs disagree**, because the same unchanged page can score 66 on one run and 96 on the next. It does not promise 100 for every page. Third-party tags, heavy media and frameworks cap some pages, and the skill tells the agent to say what caps the page instead of chasing the last point.
 
 ## How it works
 
@@ -43,6 +49,8 @@ Measuring needs Node 18 or later and Chrome. Lighthouse is fetched with `npx` on
 6. **Decide.** `improved` keeps the change. `noise` or `regressed` reverts it.
 
 A change counts as `improved` only when the median moves by more than half the min-to-max range of the noisier set, and by at least a per-metric floor (100 ms for LCP and FCP, 30 ms for TBT, 50 ms for TTFB and 0.01 for CLS).
+
+`compare` gives no verdict unless both files have at least five runs and share the URL, CPU slowdown, throttling method and Lighthouse version. Result files saved by earlier versions of the script do not record the throttling method, so measure those again. It judges the five timing metrics above and not the category scores.
 
 ### Example
 
@@ -72,6 +80,8 @@ The numbers above illustrate the output format. They are not a recorded run.
 skills/measured-web-perf/
   SKILL.md                            the loop, rationalisation table and red flags
   references/fixes-by-bottleneck.md   what to try for each measured bottleneck
+  references/agent-readiness.md       what the Agentic Browsing score checks
+  assets/llms.txt                     starting template for /llms.txt
   scripts/measure.mjs                 mobile Lighthouse, N runs, medians, LCP phases, compare
   scripts/stats.mjs                   median, noise and verdict logic (unit tested)
 .claude-plugin/  .codex-plugin/  .cursor-plugin/  .agents/plugins/    per-agent packaging
@@ -86,11 +96,11 @@ Static checks, unit tests and an install test for six agents run in CI on every 
 
 **What is solid**
 
-- **Triggering.** With five competing decoy skills installed, the skill fired on all 30 should-trigger runs and stayed quiet on all 30 near-miss runs.
+- **Triggering.** With five competing decoy skills installed, the skill fired on all 42 should-trigger runs and stayed quiet on all 36 near-miss runs in the last full run (2026-12-09).
 - **Install.** The skills CLI installs it for six agents and the installed copy passes its own tests.
-- **Script.** The median, noise and verdict logic is unit tested, and `measure.mjs` ran against a real page.
+- **Script.** The median, noise, verdict and argument handling are unit tested, and `measure.mjs` ran against a real page.
 
-**What is suggestive but not proven.** On realistic tasks the skill scored higher than no skill in the diagnosis cases (for example 1.00 versus 0.60 on picking the biggest LCP phase) and never scored lower on any of three models. A placebo skill with the same description but unrelated content scored almost as well on most of those cases, so the benefit comes at least partly from the description and from loading a skill at all, and not only from the instructions. The one case where the content clearly matters is choosing a single change from a list of long tasks (1.00 against 0.25 to 0.40 for the placebos), and I rewrote that case's rubric after seeing early failures, so treat it as a lead.
+**What is suggestive but not proven.** On realistic tasks the skill scored higher than no skill in the diagnosis cases (for example 1.00 versus 0.60 on picking the biggest LCP phase) and never scored lower on any of three models. A placebo skill with the same description but unrelated content scored almost as well on most of those cases, so the benefit comes at least partly from the description and from loading a skill at all, and not only from the instructions. The one case where the content clearly matters is choosing a single change from a list of long tasks (1.00 against 0.25 to 0.40 for the placebos), and I rewrote that case's rubric after seeing early failures, so treat it as a lead. The revised skill dropped to 2 of 5 on that case until a short section on how to shape a plan was added, after which it passed 13 of 13.
 
 Each number comes from 3 to 5 runs per arm and one judge model, so it is directional.
 
