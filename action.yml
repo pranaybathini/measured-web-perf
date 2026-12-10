@@ -1,0 +1,62 @@
+name: Measured Web Perf
+description: Run Lighthouse several times and fail a pull request only when performance regresses by more than run-to-run noise.
+author: pranaybathini
+
+branding:
+  icon: activity
+  color: blue
+
+inputs:
+  url:
+    description: Page to measure, for example a preview deployment.
+    required: true
+  baseline-url:
+    description: Page to compare against, for example production. Leave empty to only report.
+    required: false
+    default: ''
+  runs:
+    description: Lighthouse runs per URL. Comparing needs at least 5.
+    required: false
+    default: '5'
+  cpu-slowdown:
+    description: Lighthouse CPU slowdown multiplier.
+    required: false
+    default: '4'
+  real-throttling:
+    description: Apply throttling in the browser instead of simulating it.
+    required: false
+    default: 'false'
+  fail-on-regression:
+    description: Fail the step when any metric regresses against the baseline.
+    required: false
+    default: 'true'
+  no-sandbox:
+    description: Turn off Chrome's sandbox. Only for runners where Chrome cannot start with it, and only for pages you trust.
+    required: false
+    default: 'false'
+
+outputs:
+  regressed:
+    description: "'true' when a metric regressed against the baseline."
+    value: ${{ steps.measure.outputs.regressed }}
+  results:
+    description: Path to the JSON results for url.
+    value: ${{ steps.measure.outputs.results }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+    - id: measure
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/action/run.mjs"
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_BASELINE_URL: ${{ inputs.baseline-url }}
+        INPUT_RUNS: ${{ inputs.runs }}
+        INPUT_CPU_SLOWDOWN: ${{ inputs.cpu-slowdown }}
+        INPUT_REAL_THROTTLING: ${{ inputs.real-throttling }}
+        INPUT_FAIL_ON_REGRESSION: ${{ inputs.fail-on-regression }}
+        INPUT_NO_SANDBOX: ${{ inputs.no-sandbox }}
