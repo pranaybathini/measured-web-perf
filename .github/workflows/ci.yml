@@ -26,3 +26,14 @@ jobs:
         run: npm run validate
       - name: Install through the skills CLI for six agents
         run: npm run install:smoke
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the action against a real page
+        uses: ./
+        with:
+          url: https://example.com
+          baseline-url: https://example.com
+          fail-on-regression: 'false'

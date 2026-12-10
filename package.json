@@ -1,13 +1,13 @@
 {
   "name": "measured-web-perf",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Evidence-first web performance skill for coding agents.",
   "license": "MIT",
   "type": "module",
   "engines": { "node": ">=22.20" },
   "scripts": {
-    "test": "node --test \"tools/*.test.mjs\" \"skills/measured-web-perf/scripts/*.test.mjs\"",
+    "test": "node --test \"tools/*.test.mjs\" \"skills/measured-web-perf/scripts/*.test.mjs\" \"action/*.test.mjs\"",
     "validate": "node tools/validate-skill.mjs skills/measured-web-perf",
     "install:smoke": "node tools/install-smoke.mjs",
     "evals:prepare": "node tools/prepare-evals.mjs",

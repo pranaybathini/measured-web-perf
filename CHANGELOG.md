@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 - 2026-12-10
+
+- The repo is now also a GitHub Action. It measures a URL, and with `baseline-url` it fails the step when LCP, TBT, CLS or FCP regresses by more than run-to-run noise.
+- TTFB is shown in the action's comparison but never fails it. A real run comparing one page with itself reported 25 ms against 159 ms.
+
 ## 0.1.1 - 2026-12-09
 
 Found by testing the skill as a stranger on two real sites against the same agent with no skill (see `docs/testing.md`).

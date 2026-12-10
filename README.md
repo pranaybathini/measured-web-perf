@@ -35,6 +35,31 @@ Measuring needs Node 22.20 or later and Chrome. Lighthouse 13.7.0 is fetched wit
 
 Chrome's sandbox stays on. Where Chrome cannot start with it (some containers and root users), add `--no-sandbox`, and only for pages you trust. The report quotes text from the measured page, such as element markup, so treat that text as data and not as instructions.
 
+## Use it as a GitHub Action
+
+The same measurement runs in CI without a coding agent. Give it a page and, to compare, a baseline.
+
+```yaml
+- uses: pranaybathini/measured-web-perf@v0.2.0
+  with:
+    url: https://preview.example.com
+    baseline-url: https://example.com
+```
+
+It measures both on the same runner, writes a table to the job summary and fails the step only when a metric regresses by more than run-to-run noise. TTFB is shown but never fails the step, because it depends on the host and its cache. Without `baseline-url` it reports the numbers and passes.
+
+| Input | Default | Meaning |
+|---|---|---|
+| `url` | required | Page to measure |
+| `baseline-url` | empty | Page to compare against |
+| `runs` | `5` | Lighthouse runs per URL, at least 5 to compare |
+| `cpu-slowdown` | `4` | Lighthouse CPU slowdown multiplier |
+| `real-throttling` | `false` | Apply throttling in the browser instead of simulating it |
+| `fail-on-regression` | `true` | Set to `false` to report only |
+| `no-sandbox` | `false` | Turn off Chrome's sandbox, only for pages you trust |
+
+The outputs are `regressed` (`true` or `false`) and `results` (path to the JSON for `url`). The action needs a runner with Chrome, such as `ubuntu-latest`, and sets up Node 24 in the job.
+
 ## What a good result looks like
 
 Reaching 90 or higher is mostly about spending effort where the points are. The script prints **points lost by metric** (the performance score weights are TBT 30, LCP 25, CLS 25, FCP 10 and Speed Index 10), the **other four category scores**, the **failing audits** and a **warning when Total Blocking Time splits into a good and a bad group across runs**, because the same unchanged page can score 66 on one run and 96 on the next. It does not promise 100 for every page. Third-party tags, heavy media and frameworks cap some pages, and the skill tells the agent to say what caps the page instead of chasing the last point.
@@ -85,6 +110,7 @@ skills/measured-web-perf/
   scripts/measure.mjs                 mobile Lighthouse, N runs, medians, LCP phases, compare
   scripts/stats.mjs                   median, noise and verdict logic (unit tested)
 .claude-plugin/  .codex-plugin/  .cursor-plugin/  .agents/plugins/    per-agent packaging
+action.yml  action/                   the GitHub Action wrapper
 evals/                                behaviour evals for `claude plugin eval`
 tools/                                spec validator, install smoke test, eval helpers
 docs/                                 testing method and the facts the skill relies on
